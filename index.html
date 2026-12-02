@@ -774,7 +774,15 @@ body[data-v=list] .sb-p[data-for=list],body[data-v=edit] .sb-p[data-for=edit]{di
 #nav a em{flex:none;display:none;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;font-style:normal;font-size:11px;font-weight:800;line-height:1}
 #nav a.done b{border-color:rgba(63,207,135,.75);color:#8ff0bd}
 #nav a.done em{display:grid;background:rgba(63,207,135,.16);color:#8ff0bd}
-#nav a.done em::before{content:"✓"}
+#nav a em svg{display:none;width:12px;height:12px}#nav a.done:not(.bad) em svg{display:block}
+#nav a em svg path{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
+#nav a.pop em{animation:ckp .5s cubic-bezier(.3,1.7,.5,1) both}
+#nav a.pop em svg path{animation:ckd .38s .14s ease-out both}
+#nav a.pop b::after{content:"";position:absolute;inset:-1px;border-radius:8px;border:2px solid #3fcf87;animation:ckr .6s ease-out forwards;pointer-events:none}
+@keyframes ckp{0%{transform:scale(0)}100%{transform:scale(1)}}
+@keyframes ckd{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes ckr{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+@media(prefers-reduced-motion:reduce){#nav a.pop em,#nav a.pop em svg path,#nav a.pop b::after{animation:none}}
 #nav a.bad b{border-color:rgba(255,107,95,.85);color:#ffb4ad}
 #nav a.bad em{background:rgba(255,107,95,.2);color:#ffb4ad}
 #nav a.bad em::before{content:"NG"}
@@ -912,7 +920,7 @@ const sig=k=>`<table class="sgt"><tr><th>Inspected By</th></tr><tr><td class="bo
 const rvw=`<table class="sgt"><tr><th>Reviewed / Witnessed By</th></tr><tr><td class="box"></td></tr><tr><td><div class="nm">${I('rv','text','class="c" list="dl-emp" placeholder="Nama"')}<button type="button" class="me np" onclick="me(this)">Saya</button></div></td></tr><tr><th>QC Supervisor / Coordinator</th></tr></table>`;
 const rk=(l,k)=>`<div class="rk"><div class="l">${l}</div><textarea data-k="${k}"></textarea></div>`;
 const hd=(h,w)=>`<colgroup>${w.map(x=>`<col style="width:${x}">`).join('')}</colgroup><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead>`;
-const TB={},DEF={dim:10,wl:10,cv:5,lk:5,cn:1,al:6,pt:3,pb:3,eqd:4,eqw:4,eqa:4,eqp:3,fin:12},PD=['Primer','Second Coat','Finish Coat'];
+const TB={},DEF={dim:10,wl:10,cv:5,lk:5,cn:1,al:7,pt:3,pb:3,eqd:4,eqw:4,eqa:4,eqp:3,fin:12},PD=['Primer','Second Coat','Finish Coat'];
 /* Section G — Final Inspection (1 unit; No. SO / Unit Number sudah ada di header laporan): 12 baris tetap, 1 kolom hasil (key 'res').
    o: ad=Ada/Tidak, ok=OK/NG, wt=berat (kg) */
 const AD='<option></option><option>Ada</option><option>Tidak</option>',OKNG='<option></option><option>OK</option><option>NG</option>',VC='Visual check',CS='Cleanliness and Spatter',
@@ -927,7 +935,7 @@ const c=(k,t='text',ls='',ro=0,ct=0)=>({k,t,ls,ro,ct});
 /* v12: identitas JIG tidak lagi kolom tabel — satu kotak "JIG Identity" per section (kunci: dim_jid / dim_jnm / dim_wd / dim_fi dan al_…), tersimpan di Meta_JSON */
 const JK=['jid','jnm','jin','jdu','wd','fi'];
 /* v13: Sales Order (kolom R–AC) → kotak JIG. SO_JIG = section → grup JIG di SO: 'a' = Jig Assy (R–W), 'w' = Welding (X–AB). Ubah 'a'/'w' bila pemetaan Anda berbeda. Section B selalu memakai grup Welding. */
-const SO_JIG={dim:'a',al:'w'};
+const SO_JIG={dim:'a'};
 const MBAD=/\b(tidak|belum|dilarang|ditolak|expired|kadaluarsa|nonaktif|non-aktif|suspend|ditangguhkan|rusak)\b/i;   // kata pada "Status Izin Pakai" yang ditandai merah
 const jigBox=p=>{const w=p=='wl',L=[['ID JIG','jid','text','list="dl-jid" autocomplete="off" placeholder="Pilih / ketik ID"'],['JIG Name','jnm','text','list="dl-jig" autocomplete="off" placeholder="Pilih / ketik nama"'],['Inspection JIG','jin','date',''],['Due Date','jdu','date',''],['Welder','wd','text','list="dl-wd" autocomplete="off" placeholder="Pilih / ketik nama"']].concat(w?[]:[['Fitter','fi','text','list="dl-ft" autocomplete="off" placeholder="Pilih / ketik nama"']]);   // v14: JIG Welding cukup 5 baris (ID, nama, inspeksi, due date, Welder); Welder Covering pindah ke section E. Covering
  return`<table class="jgt"><colgroup><col style="width:38%"><col></colgroup><tr><th colspan="2">${w?'Welding JIG &amp; Welder':'JIG Identity'}</th></tr>`+L.map(([l,k,t,x])=>`<tr><td class="l">${l}</td><td>${I(p+'_'+k,t,x)}</td></tr>`).join('')+`</table>`};
@@ -956,7 +964,7 @@ ${card('b','B. Welding Inspection Report',fx(sk('wl'),`<table>${kv('Inspection D
 ${card('c','C. Leak Test Inspection Report',fx(sk('lk'),`<table>${kv('Method','lk_m','text','list="dl-lm"')}${kv('Start Date & Time','ls','datetime-local')}${kv('End Date & Time','le','datetime-local')}${kv('Duration','ld','text','readonly')}${kv('Inspection Date','lk_date','date')}</table>${sig('lk')}`)+mk('lk',hd(['No.','Leak Point','Leak Location','Welder','Repair Date','Retest Date','Result','Remarks'],['5%','12%','20%','14%','12%','12%','9%','']),[c('pt'),c('loc'),c('wd','text','dl-wd'),c('rd','date'),c('td','date'),c('res','text','rs'),c('rm')],1,950))}
 ${card('d','D. Concrete Filling Inspection Report',mk('cn',hd(['No.','Total Empty Weight','Total Wet Weight','Total Dry Weight','Total Standard Weight','Total Actual Weight','Tolerance','Remarks'],['5%','14%','14%','14%','15%','15%','10%','']),[c('e','number'),c('w','number'),c('d','number'),c('s','number'),c('a','number'),c('t','text','',0,1),c('r')],1,900))}
 ${card('cv','E. Covering Inspection Report',fx(`<table>${kv('Inspection Date','cv_date','date')}${kv('Welder Covering','cv_wd','text','list="dl-wd" autocomplete="off" placeholder="Pilih / ketik nama"')}${kv('Machine No. & Calibration','cv_m','text','placeholder="Terisi otomatis dari data welder"')}<tr><td class="l">Brand / Process Type</td><td><div class="two">${I('cv_mb','text','class="c" placeholder="Merek"')}${I('cv_mp','text','class="c" placeholder="Jenis proses"')}</div></td></tr><tr><td class="l">Current Limit (A) / Permit</td><td><div class="two">${I('cv_ml','text','class="c" inputmode="decimal" placeholder="Batas arus"')}${I('cv_ms','text','class="c" placeholder="Status izin"')}</div></td></tr></table>`,sig('cv'),'s')+mk('cv',hd(['No.','Joint Number','Welder','Size','Visual','Preheat (°C)','Remarks'],['5%','18%','22%','10%','10%','12%','']),[c('jn'),c('wd','text','dl-wd'),c('sz','text','',0,1),c('vs','text','rs'),c('ph','number'),c('rm')],1,760))}
-${card('e','F. Alignment Inspection Report',fx(sk('al'),eq('eqa'))+jr('al')+mk('al',hd(['No.','Check Point','Drawing Reference','Tolerance','Actual','Results','Remark'],['5%','25%','20%','10%','10%','9%','']),[c('cp'),c('rf'),c('tl','text','',0,1),c('ac','text','',0,1),c('res','text','rs'),c('rm')],1,800))}
+${card('e','F. Alignment Inspection Report',fx(sk('al'),eq('eqa'))+mk('al',hd(['No.','Check Point','Drawing Reference','Tolerance','Actual','Results','Remark'],['5%','25%','20%','10%','10%','9%','']),[c('cp'),c('rf'),c('tl','text','',0,1),c('ac','text','',0,1),c('res','text','rs'),c('rm')],1,800)+`<div class="fx mt"><div>${rk('Remark','al_rm')}</div><div>${sig('al')}</div></div>`)}
 ${card('f','G. Painting Inspection Report',fx(sk('pt'),`<table>${kv('Total DFT (µm)','dft')}<tr><td class="l">Spec DFT Min / Max (µm)</td><td><div class="two">${I('dmin','number','class="c" placeholder="Min"')}${I('dmax','number','class="c" placeholder="Max"')}</div></td></tr>${kv('Ambient Temperature (°C)','amb','number')}${kv('Relative Humidity (%)','rh','number')}${kv('Steel Surface Temp. (°C)','sst','number')}${kv('Dew Point (°C)','dew','number')}<tr><td class="l">Coat No.</td><td style="text-align:left;padding:0 10px"><label><input type="checkbox" data-k="c1"> Primer</label> &nbsp;<label><input type="checkbox" data-k="c2"> 2nd</label> &nbsp;<label><input type="checkbox" data-k="c3"> Finish</label></td></tr></table>`)+fx(mk('pb',hd(['No.','Paint Type & Brand','Thinner','Brand','DFT'],['8%','32%','24%','20%','']).replace('<thead>','<thead><tr><th colspan="5">Paint System</th></tr>'),[c('ty'),c('th'),c('br'),c('df','text','',0,1)]),eq('eqp'),'s')+mk('pt','<colgroup>'+ptw.map(x=>`<col style="width:${x}">`).join('')+'</colgroup><thead>'+pth+'</thead>',ptc,1,980)+`<div class="fx mt"><div>${rk('Repair Work','repair')}</div><div>${sig('pt')}</div></div>`)}
 ${card('g','H. Final Inspection Report',mk('fin',hd(['No.','Check Point','Method','Result'],['7%','43%','30%','']),[],0,560)+`<div class="fx c3 mt"><div>${rk('Remark','g_rm')}</div><div>${sig('fin')}</div><div>${rvw}</div></div>`)}`;
 
@@ -981,7 +989,7 @@ function calc(){clogo();projAuto();
  $$('#sheet input,#sheet select').forEach(i=>{i.classList.toggle('e',/^(date|datetime-local)$/.test(i.type)&&!i.value);i.classList.toggle('ng',/^(NG|FAIL)$/i.test(i.value)||(/^(wl|cv)_ms$/.test(i.dataset.k||'')&&MBAD.test(i.value)));i.classList.toggle('ok',/^OK$/.test(i.value)&&!!i.dataset.c&&/^(res|vs|pt|mp|ut|rt)$/.test(i.dataset.c));if(i.type=='date'&&(i.closest('[data-t^=eq]')||/_jdu$/.test(i.dataset.k||'')))i.classList.toggle('exp',!!i.value&&i.value<td)});
  {const a=$('[data-k=wl_a]'),l=parseFloat(String($('[data-k=wl_ml]').value).replace(',','.'));a.classList.toggle('exp',!!l&&a.value!==''&&+a.value>l);a.title=a.classList.contains('exp')?'Melebihi batas arus mesin ('+l+' A)':''}
  const all=$$('[data-c]').map(i=>i.value);const ovv=all.includes('NG')?'NG':all.includes('OK')?'OK':'-';$('#ov').textContent=ovv;$('#ov').dataset.v=ovv;
- $$('.sx').forEach(s=>{const f=[...s.querySelectorAll('input,select,textarea')].filter(e=>e.type!='file'&&e.type!='checkbox'&&!/^(ly|cpt|mth)$/.test(e.dataset.c||'')&&e.dataset.k!='rv'&&e.value!==''),a=$(`#nav a[data-n=${s.dataset.s}]`);a.classList.toggle('done',f.length>0);a.classList.toggle('bad',f.some(e=>e.value=='NG'))})}
+ $$('.sx').forEach(s=>{const f=[...s.querySelectorAll('input,select,textarea')].filter(e=>e.type!='file'&&e.type!='checkbox'&&!/^(ly|cpt|mth)$/.test(e.dataset.c||'')&&e.dataset.k!='rv'&&!e.closest('.jgt,.mct,[data-t^=eq],[data-t=pb]')&&e.value!==''),a=$(`#nav a[data-n=${s.dataset.s}]`),was=a.classList.contains('done');a.classList.toggle('done',f.length>0);if(f.length&&!was){a.classList.remove('pop');void a.offsetWidth;a.classList.add('pop')}else if(!f.length)a.classList.remove('pop');a.classList.toggle('bad',f.some(e=>e.value=='NG'))})}
 document.addEventListener('input',h);document.addEventListener('change',h);
 function h(e){const i=e.target;if(!i.closest||!i.closest('#sheet'))return;
  if(i.id=='qs'){if(e.type=='change')soPick(i.value);return}if(i.id=='fm'||i.id=='fd'){if(e.type=='change')sof(i.id);return}
@@ -1120,7 +1128,7 @@ function clogo(){const n=(($('[data-k=client]')||{}).value||'').trim(),g=$('#clo
 
 function get(full){const k={};$$('[data-k]').forEach(e=>k[e.dataset.k]=e.type=='checkbox'?e.checked:e.value);k.status=ST;k.part='Counterweight';k.fin_v=2;
  const t={};for(const id in TB)t[id]=$$(`[data-t=${id}] tbody tr`).map(tr=>Object.fromEntries([...tr.querySelectorAll('[data-c]')].map(e=>[e.dataset.c,e.value])));
- ['dim','al'].forEach(p=>t[p].forEach(o=>{if(Object.values(o).some(v=>v!==''))JK.forEach(x=>o[x]=($(`[data-k=${p}_${x}]`)||{}).value||'')}));   // sheet detail tetap memuat kolom JIG per baris (isi sama dengan kotak JIG Identity)
+ ['dim'].forEach(p=>t[p].forEach(o=>{if(Object.values(o).some(v=>v!==''))JK.forEach(x=>o[x]=($(`[data-k=${p}_${x}]`)||{}).value||'')}));   // sheet detail tetap memuat kolom JIG per baris (isi sama dengan kotak JIG Identity)
  const s={};$$('.sk img').forEach(i=>{if(i.getAttribute('src')&&!i.dataset.def)s[i.dataset.s]=full||i.dataset.new?i.src:'keep'});
  return{id:RID,k,t,sk:s,overall:$('#ov').textContent.replace('-','')}}
 function put(r,loc){RID=r.id||'';const pre=(r.k||{}).status==PRE;ST=pre?'Draft':((r.k||{}).status||'Draft');$('#rid').textContent=RID||'(baru)';
@@ -1129,7 +1137,7 @@ function put(r,loc){RID=r.id||'';const pre=(r.k||{}).status==PRE;ST=pre?'Draft':
  const kk=r.k||{};if(!kk.rv){const o=kk.fin_r||kk.pt_r||kk.al_r||kk.lk_r||kk.wl_r||kk.dim_r;if(o)$('[data-k=rv]').value=o}   // laporan lama: nama Reviewed / Witnessed per section → satu isian di akhir
  [['wl_wc','cv_wd'],['wl_cm','cv_m'],['wl_cb','cv_mb'],['wl_cp','cv_mp'],['wl_cl','cv_ml'],['wl_cs','cv_ms']].forEach(([o,n])=>{if(kk[o]&&!kk[n]){const e=$(`[data-k=${n}]`);if(e)e.value=kk[o]}});   // laporan v13: Welder Covering & mesinnya dulu di section Welding → sekarang section E Covering
  projAuto();{const dv=$('[data-k=deliv]');if(dv){if(/^\d{4}-\d\d-\d\d/.test(dv.value))dv.value=dlv(dv.value);else if(!dv.value){const q=SO.find(x=>x.so==kk.so&&x.ser==kk.serial);if(q&&q.kirim)dv.value=dlv(q.kirim)}}}if(ST!='Final')mcFill(0,null,1);   // draft lama: lengkapi data mesin las yang masih kosong dari Master_Welder
- ['dim','al'].forEach(p=>{const rows=(r.t||{})[p]||[],set=(ks,f)=>{if(ks.some(x=>kk[p+'_'+x]))return;const o=rows.find(f);if(o)ks.forEach(x=>{const e=$(`[data-k=${p}_${x}]`);if(e)e.value=o[x]||''})};set(['jid','jnm'],x=>x&&(x.jid||x.jnm));set(['wd','fi'],x=>x&&(x.wd||x.fi))});   // laporan lama: JIG / Welder / Fitter per baris → ambil baris pertama yang berisi
+ ['dim'].forEach(p=>{const rows=(r.t||{})[p]||[],set=(ks,f)=>{if(ks.some(x=>kk[p+'_'+x]))return;const o=rows.find(f);if(o)ks.forEach(x=>{const e=$(`[data-k=${p}_${x}]`);if(e)e.value=o[x]||''})};set(['jid','jnm'],x=>x&&(x.jid||x.jnm));set(['wd','fi'],x=>x&&(x.wd||x.fi))});   // laporan lama: JIG / Welder / Fitter per baris → ambil baris pertama yang berisi
  for(const id in TB){$(`[data-t=${id}] tbody`).innerHTML='';let rows=(r.t||{})[id]||[];
   if(id=='fin'&&!(r.k||{}).fin_v&&rows.length)rows=rows.slice(2).map(o=>({res:(o&&(o.res??o.u1))||''}));   // laporan lama (14 baris, Unit 1–4): buang baris Delivery Date & Type, pakai nilai Unit 1
   for(let i=0;i<Math.max(rows.length,DEF[id]);i++)addR(id,rows[i]||(id=='pt'&&(!r.id||pre)?{ly:PD[i]}:{}))}
@@ -1270,6 +1278,8 @@ addEventListener('scroll',()=>{SPR||(SPR=requestAnimationFrame(()=>{SPR=0;spy()}
 /* ringkasan: jumlah bagian yang sudah terisi (mengikuti penanda ✓ / NG di rel) */
 function prog(){const t=$$('#sheet .sx').length,d=$$('#nav a.done').length,n=$$('#nav a.bad').length;
  $('#sbpt').textContent=`${d} dari ${t} bagian terisi.`+(n?` ${n} bagian ada NG.`:'');$('#sbpb').style.width=t?Math.round(Math.min(d,t)/t*100)+'%':'0%'}
+$$('#nav a em').forEach(e=>e.innerHTML='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.2 6.4l2.6 2.6 5-5.6" pathLength="1"/></svg>');
+$('#nav').addEventListener('animationend',e=>{if(e.target.tagName=='EM')e.target.parentNode.classList.remove('pop')});
 new MutationObserver(prog).observe($('#nav'),{subtree:true,attributes:true,attributeFilter:['class']});prog();
 
 (async()=>{$('#hlogo').src=LOGO;$('#llogo').src=LOGO;put({});
